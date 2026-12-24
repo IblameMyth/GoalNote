@@ -131,7 +131,7 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
   function firestoreErrorMessage(error, action) {
     console.error(`Unable to ${action}.`, error);
     if (error.code === "permission-denied") {
-      return "GoalNote could not access Firestore. Replace the deny-all rules with firestore.rules, then deploy the rules and try again.";
+      return "GoalNote could not access Firestore. Replace the deny-all rules with firestore.rules, deploy them, then reload GoalNote.";
     }
     return `Couldn't ${action}. Check your connection and try again.`;
   }
