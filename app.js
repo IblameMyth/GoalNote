@@ -113,14 +113,16 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
   }
 
   function showPageFromHash() {
-    // A signed-in user stays in the private dashboard when using browser Back/Forward.
-    // Only the explicit Sign out action should end the authenticated session.
-    if (auth.currentUser) {
-      showView("dashboard");
-      return;
-    }
+    // Navigation changes the visible page only; it never changes Firebase auth state.
+    // Signed-in users can return to the public welcome page and come back to the dashboard.
     const page = window.location.hash.slice(1);
-    showView(page === "about" || page === "contact" ? page : "landing");
+    if (page === "about" || page === "contact") {
+      showView(page);
+    } else if (page === "overview" || page === "goals" || page === "dashboard") {
+      showView("dashboard");
+    } else {
+      showView("landing");
+    }
   }
 
   function showToast(message) {
@@ -352,15 +354,10 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
   }
 
   document.querySelectorAll("[data-open-auth]").forEach((button) => button.addEventListener("click", () => showView("auth")));
-  document.querySelectorAll("[data-back-home], [data-home]").forEach((element) => element.addEventListener("click", (event) => {
+  document.querySelectorAll("[data-back-home], [data-home], [data-dashboard-home]").forEach((element) => element.addEventListener("click", (event) => {
     event.preventDefault();
-    if (auth.currentUser) showView("dashboard");
-    else navigatePage("landing");
+    navigatePage("landing");
   }));
-  document.querySelector("[data-dashboard-home]").addEventListener("click", (event) => {
-    event.preventDefault();
-    showView("dashboard");
-  });
   document.querySelectorAll("[data-page]").forEach((link) => link.addEventListener("click", (event) => {
     event.preventDefault();
     navigatePage(link.dataset.page);
@@ -372,7 +369,8 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
     } else if (target === "rhythm") {
       document.querySelector(".rhythm-panel").scrollIntoView({ behavior: "smooth", block: "center" });
     } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      // The dashboard's mobile Home item returns to the welcome page without signing out.
+      navigatePage("landing");
     }
   }));
   window.addEventListener("popstate", showPageFromHash);
@@ -396,7 +394,9 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
       const credential = await signInWithPopup(auth, googleProvider);
       if (credential?.user) {
         firebaseUser = credential.user;
-        showView("dashboard");
+        // Update the route as well as the view so the auth-state listener
+        // cannot restore the old welcome-page hash over the dashboard.
+        navigatePage("dashboard");
       }
     } catch (error) {
       // If the browser blocks a popup, continue with the redirect flow.
@@ -417,7 +417,14 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
   });
 
   // Complete any Google sign-in started before the page redirected away.
-  getRedirectResult(auth).catch((error) => {
+  getRedirectResult(auth).then((result) => {
+    if (result?.user) {
+      firebaseUser = result.user;
+      // The redirect can restore the previous #welcome hash. Replace it
+      // with the dashboard route after Firebase confirms the Google account.
+      navigatePage("dashboard");
+    }
+  }).catch((error) => {
     console.error("Google redirect sign-in failed.", error);
     setAuthError(authErrorMessage(error));
   });
@@ -586,7 +593,12 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
       return;
     }
 
-    showView("dashboard");
+    // Restore the page requested by the URL after Firebase has restored the session.
+    // A welcome-page visit is valid while signed in; no sign-out is performed here.
+    const requestedPage = window.location.hash.slice(1);
+    if (requestedPage === "welcome" || requestedPage === "") showView("landing");
+    else if (requestedPage === "about" || requestedPage === "contact") showView(requestedPage);
+    else showView("dashboard");
     const userGoals = collection(db, "users", authenticatedUser.uid, "goals");
     unsubscribeGoals = onSnapshot(userGoals, (snapshot) => {
       goals = snapshot.docs.map((goalDocument) => {
