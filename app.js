@@ -451,29 +451,25 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
     googleSignInButton.setAttribute("aria-busy", "true");
 
     try {
-      // Mobile browsers are more reliable with redirect-based OAuth than popups.
-      const isMobileBrowser = window.matchMedia("(max-width: 700px)").matches
-        || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-
-      if (isMobileBrowser) {
-        await signInWithRedirect(auth, googleProvider);
-        return;
-      }
-
+      // Try a popup on mobile as well as desktop. Redirect OAuth can loop on
+      // mobile browsers that restrict cross-site storage for Firebase's
+      // auth domain. A redirect remains the fallback when popups are blocked.
       const credential = await signInWithPopup(auth, googleProvider);
       if (credential?.user) {
         firebaseUser = credential.user;
-        // Update the route as well as the view so the auth-state listener
-        // cannot restore the old welcome-page hash over the dashboard.
         navigatePage("dashboard");
       }
     } catch (error) {
       // If the browser blocks a popup, continue with the redirect flow.
       if (error?.code === "auth/popup-blocked" || error?.code === "auth/cancelled-popup-request") {
         try {
+          // Prevent the initial signed-out auth callback after the redirect
+          // returns from navigating away from the pending auth flow.
+          try { sessionStorage.setItem("goalnote-google-redirect-pending", "1"); } catch {}
           await signInWithRedirect(auth, googleProvider);
           return;
         } catch (redirectError) {
+          try { sessionStorage.removeItem("goalnote-google-redirect-pending"); } catch {}
           setAuthError(authErrorMessage(redirectError));
         }
       } else {
@@ -487,13 +483,13 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
 
   // Complete any Google sign-in started before the page redirected away.
   getRedirectResult(auth).then((result) => {
-    if (result?.user) {
-      firebaseUser = result.user;
-      // The redirect can restore the previous #welcome hash. Replace it
-      // with the dashboard route after Firebase confirms the Google account.
+    try { sessionStorage.removeItem("goalnote-google-redirect-pending"); } catch {}
+    if (result?.user || auth.currentUser) {
+      firebaseUser = result?.user || auth.currentUser;
       navigatePage("dashboard");
     }
   }).catch((error) => {
+    try { sessionStorage.removeItem("goalnote-google-redirect-pending"); } catch {}
     console.error("Google redirect sign-in failed.", error);
     setAuthError(authErrorMessage(error));
   });
@@ -663,9 +659,11 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
     syncAccountButtons(authenticatedUser);
 
     if (!authenticatedUser) {
-      // Only an actual Firebase signed-out state reaches this branch.
-      // Returning to Welcome does not change Firebase auth state.
-      if (app.dataset.view === "dashboard" || app.dataset.view === "auth") {
+      // The redirect flow may briefly report a signed-out state while its
+      // result is being restored. Keep the auth screen in place until it settles.
+      let redirectPending = false;
+      try { redirectPending = sessionStorage.getItem("goalnote-google-redirect-pending") === "1"; } catch {}
+      if (!redirectPending && (app.dataset.view === "dashboard" || app.dataset.view === "auth")) {
         navigatePage("landing");
       }
       return;
