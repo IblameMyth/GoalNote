@@ -28,3 +28,15 @@ The previous demo's local-storage goals are not imported automatically. This avo
 - Weekly activity chart, progress calendar, and recent wins
 - Yuno light and Asta dark themes
 - Responsive dashboard
+
+
+## Install GoalNote in your browser
+
+GoalNote is configured as an installable Progressive Web App (PWA).
+
+1. Deploy the contents of this folder to a web host that serves the site over **HTTPS** (or use `localhost` for development).
+2. Open the deployed site in a supported browser such as Chrome or Edge.
+3. Select **Install app** in the page header. If the browser does not offer the install prompt, use the browser menu and choose **Install GoalNote** or **Add to Home Screen**.
+4. On iPhone/iPad, open the site in Safari, tap **Share**, then **Add to Home Screen**.
+
+The service worker caches the app shell for faster repeat visits and limited offline access. Google sign-in and Firestore syncing still require an internet connection. Browser install prompts are controlled by the browser and may appear only after its installability checks pass.

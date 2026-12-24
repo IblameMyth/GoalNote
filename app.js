@@ -54,6 +54,52 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
   let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   let selectedCalendarDate = new Date();
   let toastTimer;
+  let deferredInstallPrompt = null;
+  const installButtons = [...document.querySelectorAll("[data-install-app]")];
+
+  function isStandalone() {
+    return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  }
+
+  function updateInstallButtons() {
+    const showInstall = !isStandalone() && (Boolean(deferredInstallPrompt) || /iPhone|iPad|iPod/i.test(navigator.userAgent));
+    installButtons.forEach((button) => {
+      button.hidden = !showInstall;
+      button.textContent = deferredInstallPrompt ? "↓ Install app" : "＋ Add to Home Screen";
+    });
+  }
+
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    updateInstallButtons();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    updateInstallButtons();
+    showToast("GoalNote has been installed. Welcome!");
+  });
+
+  installButtons.forEach((button) => button.addEventListener("click", async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      updateInstallButtons();
+      return;
+    }
+    showToast("To install, tap your browser's Share or menu button, then choose Add to Home Screen.");
+  }));
+
+  updateInstallButtons();
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+        console.warn("GoalNote offline support could not be enabled.", error);
+      });
+    });
+  }
 
   function readStorage(key, fallback) {
     try {

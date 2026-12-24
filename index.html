@@ -9,6 +9,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="GoalNote">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
@@ -23,6 +29,7 @@
           <a href="#contact" data-page="contact">Contact</a>
         </nav>
         <div class="header-actions">
+          <button class="button button-outline button-small install-button" type="button" data-install-app hidden>↓ Install app</button>
           <button class="theme-switch" type="button" data-theme-toggle aria-label="Switch to Asta dark theme">
             <span class="theme-switch-icon" aria-hidden="true">☼</span>
             <span class="theme-switch-label">Yuno mode</span>
@@ -141,6 +148,7 @@
                   <a href="#goals" data-dash-nav="goals">My goals <span id="nav-goal-count">0</span></a>
                 </nav>
                 <div class="dash-top-actions">
+                  <button class="button button-outline button-small install-button" type="button" data-install-app hidden>↓ Install app</button>
                   <button class="date-pill" type="button" data-calendar-toggle aria-expanded="false" aria-controls="calendar-popover" aria-label="Open progress calendar"><span>◷</span><span id="today-label"></span><span aria-hidden="true">⌄</span></button>
                   <section class="panel calendar-panel calendar-popover hidden" id="calendar-popover" role="dialog" aria-labelledby="calendar-title">
                     <div class="panel-heading compact-heading"><div><span class="eyebrow">YOUR CHECK-IN HISTORY</span><h2 id="calendar-title">Progress calendar</h2></div></div>

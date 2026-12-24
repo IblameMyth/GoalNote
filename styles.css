@@ -678,3 +678,19 @@ a { color: inherit; text-decoration: none; }
   #app[data-view="auth"] .public-mobile-nav,
   #app[data-view="auth"] .dashboard-mobile-nav { display: none !important; }
 }
+
+
+/* Browser installation controls */
+.install-button {
+  white-space: nowrap;
+  min-height: 36px;
+  padding-inline: 13px;
+  font-size: 11px;
+}
+.install-button[hidden] { display: none !important; }
+@media (max-width: 760px) {
+  .site-header { padding-inline: 20px; }
+  .site-header .header-actions { gap: 10px; }
+  .site-header .install-button { min-height: 34px; padding-inline: 10px; }
+  .dash-top-actions .install-button { min-height: 34px; padding-inline: 10px; }
+}
