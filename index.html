@@ -51,10 +51,10 @@
             <aside class="welcome-account">
               <span class="account-icon">✳</span>
               <h2>Your goals, all in one place.</h2>
-              <p>Sign in to create daily, weekly, and monthly goals, log progress, and keep your momentum visible.</p>
+              <p>Sign in with Google to keep your daily, weekly, and monthly goals synced to your private account.</p>
               <div class="account-note"><span class="account-note-icon">◎</span><span><strong>Just getting started?</strong><small>Your dashboard is ready when you are.</small></span></div>
               <button class="button button-dark account-button" type="button" data-open-auth>Sign in to GoalNote <span aria-hidden="true">↗</span></button>
-              <span class="account-disclaimer">Demo sign-in. Your goals stay on this device.</span>
+              <span class="account-disclaimer">Your goals are private to your Google account.</span>
             </aside>
           </section>
 
@@ -115,15 +115,10 @@
               <div class="auth-emblem">✳</div>
               <span class="eyebrow">YOUR NEXT CHAPTER</span>
               <h1 id="auth-title">Welcome back.</h1>
-              <p class="auth-subtitle">Your goals have been waiting for you.</p>
-              <form id="sign-in-form">
-                <label for="signin-name">Your name</label>
-                <input id="signin-name" name="name" type="text" autocomplete="name" placeholder="What should we call you?" required>
-                <label for="signin-email">Email address</label>
-                <input id="signin-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
-                <button class="button button-dark auth-submit" type="submit">Step inside <span aria-hidden="true">↗</span></button>
-              </form>
-              <p class="local-note"><span>✦</span> This demo saves your goals on this device only.</p>
+              <p class="auth-subtitle">Sign in to sync your goals securely across your devices.</p>
+              <button class="button button-dark auth-submit google-sign-in" id="google-sign-in" type="button"><span class="google-g" aria-hidden="true">G</span> Continue with Google <span aria-hidden="true">↗</span></button>
+              <p class="auth-error hidden" id="auth-error" role="alert"></p>
+              <p class="local-note"><span>✦</span> Only you can access goals saved to your account.</p>
             </div>
             <p class="auth-quote">“A journey of a thousand miles begins with a single step.”</p>
           </div>
@@ -159,6 +154,7 @@
                   <div><span class="eyebrow" id="greeting-eyebrow">A FRESH PAGE, A FRESH START</span><h1 id="dashboard-title">Good morning, <span id="greeting-name">friend</span> <span class="greeting-spark">✳</span></h1><p>Every small step is still a step forward. Here’s your progress so far.</p></div>
                   <button class="button button-dark add-goal-top" type="button" data-open-goal><span>＋</span> New goal</button>
                 </section>
+                <p class="auth-error hidden" id="database-error" role="alert"></p>
 
                 <section class="stats-grid" aria-label="Goal statistics">
                   <article class="stat-card stat-card-primary"><div class="stat-heading"><span>GOALS IN MOTION</span><span class="stat-icon">◎</span></div><div class="stat-main"><strong id="stat-total">0</strong><span>goals<br>you’re growing</span></div><div class="stat-footer"><span class="stat-dot"></span><span id="stat-active-copy">Your journey starts here</span></div></article>
@@ -221,6 +217,6 @@
       </div>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </div>
-    <script src="app.js"></script>
+    <script type="module" src="app.js"></script>
   </body>
 </html>

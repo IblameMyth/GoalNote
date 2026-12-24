@@ -1,3 +1,28 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getFirestore,
+  onSnapshot,
+  runTransaction,
+  setDoc,
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
+const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: "select_account" });
+
 (() => {
   const app = document.getElementById("app");
   const landingView = document.getElementById("landing");
@@ -6,6 +31,9 @@
   const authView = document.getElementById("auth");
   const dashboardView = document.getElementById("dashboard");
   const goalModal = document.getElementById("goal-modal");
+  const googleSignInButton = document.getElementById("google-sign-in");
+  const authError = document.getElementById("auth-error");
+  const databaseError = document.getElementById("database-error");
   const calendarPopover = document.getElementById("calendar-popover");
   const calendarToggle = document.querySelector("[data-calendar-toggle]");
   const calendarDismiss = document.querySelector("[data-calendar-dismiss]");
@@ -14,8 +42,6 @@
   const goalList = document.getElementById("goal-list");
   const emptyState = document.getElementById("empty-state");
   const calendarDays = document.getElementById("calendar-days");
-  const STORAGE_KEY = "goalnote-goals-v1";
-  const USER_KEY = "goalnote-user-v1";
   const THEME_KEY = "goalnote-theme-v1";
   const categoryIcons = { Wellbeing: "♡", Learning: "▤", Movement: "↗", Mindfulness: "☾", Creative: "✎", Personal: "✳" };
   let activeFilter = "all";
@@ -42,24 +68,11 @@
     }
   }
 
-  function readMigratedStorage(key, legacyKey, fallback) {
-    const currentValue = readStorage(key, null);
-    if (currentValue !== null) return currentValue;
-    const legacyValue = readStorage(legacyKey, null);
-    if (legacyValue === null) return fallback;
-    try {
-      localStorage.setItem(key, JSON.stringify(legacyValue));
-      localStorage.removeItem(legacyKey);
-    } catch (error) {
-      console.error(`Unable to migrate ${legacyKey} to ${key}.`, error);
-    }
-    return legacyValue;
-  }
-
-  let goals = readMigratedStorage(STORAGE_KEY, "grimoire-goals-v1", []);
-  if (!Array.isArray(goals)) goals = [];
-  let user = readMigratedStorage(USER_KEY, "grimoire-user-v1", null);
-  const savedTheme = readMigratedStorage(THEME_KEY, "grimoire-theme-v1", "yuno");
+  let goals = [];
+  let firebaseUser = null;
+  let unsubscribeGoals = null;
+  const pendingGoalIds = new Set();
+  const savedTheme = readStorage(THEME_KEY, "yuno");
   setTheme(savedTheme === "asta" ? "asta" : "yuno");
 
   function setTheme(theme) {
@@ -103,6 +116,38 @@
     toast.classList.add("show");
     window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2800);
+  }
+
+  function setAuthError(message) {
+    authError.textContent = message;
+    authError.classList.toggle("hidden", !message);
+  }
+
+  function setDatabaseError(message) {
+    databaseError.textContent = message;
+    databaseError.classList.toggle("hidden", !message);
+  }
+
+  function firestoreErrorMessage(error, action) {
+    console.error(`Unable to ${action}.`, error);
+    if (error.code === "permission-denied") {
+      return "GoalNote could not access Firestore. Replace the deny-all rules with firestore.rules, then deploy the rules and try again.";
+    }
+    return `Couldn't ${action}. Check your connection and try again.`;
+  }
+
+  function authErrorMessage(error) {
+    if (error.code === "auth/unauthorized-domain") {
+      return "This website domain is not authorized for Google sign-in. Add it under Firebase Console → Authentication → Settings → Authorized domains.";
+    }
+    if (error.code === "auth/popup-blocked") {
+      return "Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.";
+    }
+    if (error.code === "auth/popup-closed-by-user") {
+      return "Google sign-in was closed before it finished. Try again when you're ready.";
+    }
+    console.error("Google sign-in failed.", error);
+    return "Google sign-in couldn't be completed. Please try again.";
   }
 
   function startOfPeriod(date, frequency) {
@@ -155,7 +200,7 @@
           <div class="goal-meta"><div class="goal-track" role="progressbar" aria-label="${escapeHtml(goal.title)} progress" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><div class="goal-track-fill" style="width:${percent}%"></div></div><span class="goal-progress-text">${prettyNumber(progress)} / ${prettyNumber(goal.target)} check-ins</span></div>
           <span class="goal-frequency">${escapeHtml(goal.frequency)} goal</span>
         </div>
-        <div class="goal-controls"><button class="log-goal-button" type="button" data-log-goal="${escapeHtml(goal.id)}" ${complete ? "disabled" : ""}>${complete ? completedLabel : "+ Check in"}</button><button class="goal-menu" type="button" data-delete-goal="${escapeHtml(goal.id)}" aria-label="Delete ${escapeHtml(goal.title)}">···</button></div>
+        <div class="goal-controls"><button class="log-goal-button" type="button" data-log-goal="${escapeHtml(goal.id)}" ${complete || pendingGoalIds.has(goal.id) ? "disabled" : ""}>${complete ? completedLabel : pendingGoalIds.has(goal.id) ? "Saving…" : "+ Check in"}</button><button class="goal-menu" type="button" data-delete-goal="${escapeHtml(goal.id)}" aria-label="Delete ${escapeHtml(goal.title)}">···</button></div>
       </article>`;
     }).join("");
     emptyState.classList.toggle("visible", goals.length === 0);
@@ -233,7 +278,9 @@
   }
 
   function renderDashboard() {
-    const name = user && user.name ? user.name : "friend";
+    const name = firebaseUser
+      ? (firebaseUser.displayName || (firebaseUser.email ? firebaseUser.email.split("@")[0] : "friend"))
+      : "friend";
     const hour = new Date().getHours();
     const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
     document.getElementById("greeting-name").textContent = name.split(/\s+/)[0];
@@ -270,7 +317,7 @@
   }
 
   function openGoalModal() {
-    if (!user) {
+    if (!firebaseUser) {
       showView("auth");
       return;
     }
@@ -308,13 +355,18 @@
   window.addEventListener("popstate", showPageFromHash);
   document.querySelectorAll("[data-theme-toggle]").forEach((button) => button.addEventListener("click", () => setTheme(app.dataset.theme === "yuno" ? "asta" : "yuno")));
 
-  document.getElementById("sign-in-form").addEventListener("submit", (event) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    user = { name: String(formData.get("name")).trim(), email: String(formData.get("email")).trim() };
-    save(USER_KEY, user);
-    showView("dashboard");
-    showToast(`Welcome in, ${user.name.split(/\s+/)[0]}!`);
+  googleSignInButton.addEventListener("click", async () => {
+    setAuthError("");
+    googleSignInButton.disabled = true;
+    googleSignInButton.setAttribute("aria-busy", "true");
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (error) {
+      setAuthError(authErrorMessage(error));
+    } finally {
+      googleSignInButton.disabled = false;
+      googleSignInButton.removeAttribute("aria-busy");
+    }
   });
 
   document.querySelectorAll("[data-open-goal]").forEach((button) => button.addEventListener("click", openGoalModal));
@@ -329,8 +381,12 @@
     }
   });
 
-  goalForm.addEventListener("submit", (event) => {
+  goalForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (!firebaseUser) {
+      showView("auth");
+      return;
+    }
     const formData = new FormData(goalForm);
     const title = String(formData.get("title")).trim();
     const category = String(formData.get("category")).trim();
@@ -338,22 +394,30 @@
       showToast("Add a goal name and your own category.");
       return;
     }
-    goals.unshift({
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      title,
-      frequency: String(formData.get("frequency")),
-      target: 1,
-      unit: "check-ins",
-      category,
-      entries: [],
-    });
-    save(STORAGE_KEY, goals);
-    goalForm.reset();
-    closeGoalModal();
-    activeFilter = "all";
-    document.querySelectorAll(".filter-tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.filter === "all"));
-    renderDashboard();
-    showToast("A new goal is growing. You’ve got this!");
+    const signedInUser = firebaseUser;
+    const submitButton = goalForm.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    try {
+      const goalRef = doc(collection(db, "users", signedInUser.uid, "goals"));
+      await setDoc(goalRef, {
+        title,
+        frequency: String(formData.get("frequency")),
+        target: 1,
+        unit: "check-ins",
+        category,
+        entries: [],
+        createdAt: new Date().toISOString(),
+      });
+      goalForm.reset();
+      closeGoalModal();
+      activeFilter = "all";
+      document.querySelectorAll(".filter-tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.filter === "all"));
+      showToast("A new goal is growing. You’ve got this!");
+    } catch (error) {
+      showToast(firestoreErrorMessage(error, "save this goal"));
+    } finally {
+      submitButton.disabled = false;
+    }
   });
 
   document.querySelectorAll(".filter-tab").forEach((tab) => tab.addEventListener("click", () => {
@@ -362,27 +426,52 @@
     renderGoals();
   }));
 
-  goalList.addEventListener("click", (event) => {
+  goalList.addEventListener("click", async (event) => {
     const logButton = event.target.closest("[data-log-goal]");
     const deleteButton = event.target.closest("[data-delete-goal]");
     if (logButton && !logButton.disabled) {
       const goal = goals.find((item) => item.id === logButton.dataset.logGoal);
-      if (!goal) return;
-      const remaining = goal.target - periodProgress(goal, new Date());
-      goal.entries = goal.entries || [];
-      goal.entries.push({ date: new Date().toISOString(), amount: Math.min(1, remaining) });
-      save(STORAGE_KEY, goals);
-      renderDashboard();
-      showToast("Check-in saved. That’s another little win!");
+      if (!goal || !firebaseUser || pendingGoalIds.has(goal.id)) return;
+      pendingGoalIds.add(goal.id);
+      renderGoals();
+      const signedInUser = firebaseUser;
+      const goalRef = doc(db, "users", signedInUser.uid, "goals", goal.id);
+      const entry = { date: new Date().toISOString(), amount: 1 };
+      try {
+        const saved = await runTransaction(db, async (transaction) => {
+          const snapshot = await transaction.get(goalRef);
+          if (!snapshot.exists()) throw new Error("This goal no longer exists.");
+          const data = snapshot.data();
+          const currentGoal = {
+            ...data,
+            target: Number(data.target) > 0 ? Number(data.target) : 1,
+            entries: Array.isArray(data.entries) ? data.entries : [],
+          };
+          if (periodProgress(currentGoal, new Date()) >= currentGoal.target) return false;
+          transaction.update(goalRef, { entries: [...currentGoal.entries, entry] });
+          return true;
+        });
+        showToast(saved ? "Check-in saved. That’s another little win!" : "This goal is already checked off for this period.");
+      } catch (error) {
+        showToast(firestoreErrorMessage(error, "save this check-in"));
+      } finally {
+        pendingGoalIds.delete(goal.id);
+        renderDashboard();
+      }
     }
     if (deleteButton) {
       const goal = goals.find((item) => item.id === deleteButton.dataset.deleteGoal);
-      if (!goal) return;
+      if (!goal || !firebaseUser) return;
       if (!window.confirm(`Remove "${goal.title}" and its check-in history?`)) return;
-      goals = goals.filter((item) => item.id !== goal.id);
-      save(STORAGE_KEY, goals);
-      renderDashboard();
-      showToast("Goal removed.");
+      const signedInUser = firebaseUser;
+      deleteButton.disabled = true;
+      try {
+        await deleteDoc(doc(db, "users", signedInUser.uid, "goals", goal.id));
+        showToast("Goal removed.");
+      } catch (error) {
+        showToast(firestoreErrorMessage(error, "remove this goal"));
+        deleteButton.disabled = false;
+      }
     }
   });
 
@@ -420,18 +509,53 @@
     renderCalendar();
   });
 
-  document.querySelectorAll("[data-sign-out]").forEach((button) => button.addEventListener("click", () => {
-    user = null;
+  document.querySelectorAll("[data-sign-out]").forEach((button) => button.addEventListener("click", async () => {
     try {
-      localStorage.removeItem(USER_KEY);
+      await signOut(auth);
     } catch (error) {
-      console.error("Unable to clear the local demo session.", error);
+      console.error("Unable to sign out.", error);
+      showToast("Couldn't sign out. Please try again.");
     }
-    navigatePage("landing");
   }));
+
+  onAuthStateChanged(auth, (authenticatedUser) => {
+    if (unsubscribeGoals) {
+      unsubscribeGoals();
+      unsubscribeGoals = null;
+    }
+    firebaseUser = authenticatedUser;
+    goals = [];
+    pendingGoalIds.clear();
+    setDatabaseError("");
+
+    if (!authenticatedUser) {
+      if (app.dataset.view === "dashboard") showView("landing");
+      return;
+    }
+
+    showView("dashboard");
+    const userGoals = collection(db, "users", authenticatedUser.uid, "goals");
+    unsubscribeGoals = onSnapshot(userGoals, (snapshot) => {
+      goals = snapshot.docs.map((goalDocument) => {
+        const data = goalDocument.data();
+        return {
+          ...data,
+          id: goalDocument.id,
+          target: Number(data.target) > 0 ? Number(data.target) : 1,
+          category: data.category || "General",
+          entries: Array.isArray(data.entries) ? data.entries : [],
+        };
+      });
+      setDatabaseError("");
+      renderDashboard();
+    }, (error) => {
+      setDatabaseError(firestoreErrorMessage(error, "load your goals"));
+    });
+  }, (error) => {
+    setAuthError(authErrorMessage(error));
+  });
 
   const todayLabel = document.getElementById("today-label");
   if (todayLabel) todayLabel.textContent = new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
-  if (user && user.name) showView("dashboard");
-  else showPageFromHash();
+  showPageFromHash();
 })();

@@ -2,17 +2,29 @@
 
 A lightweight daily, weekly, and monthly goal tracker with a welcome page, separate About and Contact pages, and Yuno (light) / Asta (dark) themes.
 
-## Run locally
+## Firebase setup
 
-Open `index.html` in a browser, or serve this folder with any static file server. No build step or dependencies are required.
+1. In Firebase Console for `goalnote-1343a`, enable **Authentication → Google** and create a **Cloud Firestore** database.
+2. Replace the Firestore rules in the console with the contents of [`firestore.rules`](./firestore.rules). Or, after installing the Firebase CLI and signing in with `firebase login`, deploy them from this folder with:
 
-Use **Sign in** to enter a name and email and open the dashboard. This is a front-end demo: sign-in is not authenticated, and goals, check-ins, and theme preference are stored in the browser's local storage on this device.
+   ```sh
+   firebase deploy --only firestore:rules
+   ```
+
+   The included [`firebase.json`](./firebase.json) and [`.firebaserc`](./.firebaserc) target the supplied Firebase project.
+3. In **Authentication → Settings → Authorized domains**, add the domain where GoalNote is hosted. `localhost` is usually available for local development.
+4. Open the app through a local static web server (for example, VS Code Live Server or `python -m http.server 8000`) rather than opening `index.html` directly. The Firebase SDK is loaded as browser modules from Google's CDN, so an internet connection is required.
+
+The client configuration is in [`firebase-config.js`](./firebase-config.js). Firebase web API keys are public identifiers; access control is enforced by Firestore Security Rules, not by hiding this file. GoalNote stores goals at `users/{Firebase UID}/goals/{goal ID}`. The rules only allow an authenticated user to read or change documents under their own UID.
+
+The previous demo's local-storage goals are not imported automatically. This avoids moving data from a shared browser profile into whichever account signs in first. Re-create any goals you want to keep after signing in.
 
 ## Features
 
-- Welcome page plus separate About and Contact pages
-- Daily, weekly, and monthly goals with simple check-ins (no targets or units required)
+- Google sign-in with Firebase Authentication
+- Private, per-account goal storage in Cloud Firestore
+- Daily, weekly, and monthly goals with check-ins
 - User-entered goal categories with suggestions from previous categories
-- Weekly activity chart, monthly check-in calendar, and recent wins
+- Weekly activity chart, progress calendar, and recent wins
 - Yuno light and Asta dark themes
-- Responsive dashboard and persistent browser-local data
+- Responsive dashboard
