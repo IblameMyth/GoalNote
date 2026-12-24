@@ -118,6 +118,35 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
     toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2800);
   }
 
+  function updateLandingAccount(user) {
+    const panel = document.getElementById("welcome-account");
+    if (!panel) return;
+    const heading = panel.querySelector("[data-account-heading]");
+    const description = panel.querySelector("[data-account-description]");
+    const noteTitle = panel.querySelector("[data-account-note-title]");
+    const noteDetail = panel.querySelector("[data-account-note-detail]");
+    const accountAction = panel.querySelector("[data-account-action]");
+    const headerAction = document.querySelector("[data-header-auth-action]");
+
+    if (user) {
+      panel.dataset.sessionState = "signed-in";
+      if (heading) heading.textContent = "Welcome back.";
+      if (description) description.textContent = "You’re signed in. Your goals stay connected to your Google account when you move between pages.";
+      if (noteTitle) noteTitle.textContent = "Signed in as";
+      if (noteDetail) noteDetail.textContent = user.email || user.displayName || "Your Google account";
+      if (accountAction) accountAction.innerHTML = 'Go to Dashboard <span aria-hidden="true">↗</span>';
+      if (headerAction) headerAction.innerHTML = 'Dashboard <span aria-hidden="true">↗</span>';
+    } else {
+      panel.dataset.sessionState = "signed-out";
+      if (heading) heading.textContent = "Your goals, all in one place.";
+      if (description) description.textContent = "Sign in with Google to keep your daily, weekly, and monthly goals synced to your private account.";
+      if (noteTitle) noteTitle.textContent = "Just getting started?";
+      if (noteDetail) noteDetail.textContent = "Your dashboard is ready when you are.";
+      if (accountAction) accountAction.innerHTML = 'Sign in to GoalNote <span aria-hidden="true">↗</span>';
+      if (headerAction) headerAction.innerHTML = 'Sign in <span aria-hidden="true">↗</span>';
+    }
+  }
+
   function setAuthError(message) {
     authError.textContent = message;
     authError.classList.toggle("hidden", !message);
@@ -339,7 +368,13 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
     calendarDismiss.classList.add("hidden");
   }
 
-  document.querySelectorAll("[data-open-auth]").forEach((button) => button.addEventListener("click", () => showView("auth")));
+  document.querySelectorAll("[data-open-auth]").forEach((button) => button.addEventListener("click", () => {
+    if (firebaseUser) {
+      navigatePage("dashboard");
+    } else {
+      showView("auth");
+    }
+  }));
   document.querySelectorAll("[data-back-home], [data-home]").forEach((element) => element.addEventListener("click", (event) => {
     event.preventDefault();
     navigatePage("landing");
@@ -523,12 +558,13 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
     }
   }));
 
-  onAuthStateChanged(auth, (authenticatedUser) => {
+  setPersistence(auth, browserLocalPersistence).then(() => onAuthStateChanged(auth, (authenticatedUser) => {
     if (unsubscribeGoals) {
       unsubscribeGoals();
       unsubscribeGoals = null;
     }
     firebaseUser = authenticatedUser;
+    updateLandingAccount(authenticatedUser);
     goals = [];
     pendingGoalIds.clear();
     setDatabaseError("");
@@ -558,6 +594,9 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
     });
   }, (error) => {
     setAuthError(authErrorMessage(error));
+  })).catch((error) => {
+    console.error("Unable to restore the saved sign-in session.", error);
+    setAuthError("Couldn’t restore your sign-in session. Please check your connection and reload.");
   });
 
   const todayLabel = document.getElementById("today-label");
