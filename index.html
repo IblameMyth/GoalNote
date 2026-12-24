@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f2">
+    <meta name="description" content="GoalNote makes it easier to set goals, track your progress, and celebrate every small win.">
+    <title>GoalNote — Make your next move</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div id="app" data-theme="yuno" data-view="landing">
+      <header class="site-header">
+        <a class="brand" href="#" data-home aria-label="GoalNote home">
+          <span class="brand-mark" aria-hidden="true">✳</span>
+          <span>GoalNote<span class="brand-period">.</span></span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="#about" data-page="about">About</a>
+          <a href="#contact" data-page="contact">Contact</a>
+        </nav>
+        <div class="header-actions">
+          <button class="theme-switch" type="button" data-theme-toggle aria-label="Switch to Asta dark theme">
+            <span class="theme-switch-icon" aria-hidden="true">☼</span>
+            <span class="theme-switch-label">Yuno mode</span>
+            <span class="switch-track"><span class="switch-knob"></span></span>
+          </button>
+          <button class="button button-dark button-small" type="button" data-open-auth>Sign in <span aria-hidden="true">↗</span></button>
+        </div>
+      </header>
+
+      <main>
+        <section class="view landing-view" id="landing">
+          <section class="welcome-hero page-wrap">
+            <div class="hero-copy">
+              <span class="eyebrow"><span class="eyebrow-dot"></span> YOUR GOALS, YOUR NEXT CHAPTER</span>
+              <h1>Make a little<br>progress <span class="accent-word">every day.</span></h1>
+              <p class="hero-description">Turn the things you want to do into goals you can actually track. Start small, check in as you go, and see how far you’ve come.</p>
+              <div class="hero-actions">
+                <button class="button button-dark" type="button" data-open-auth>Open your dashboard <span aria-hidden="true">↗</span></button>
+                <button class="button button-outline" type="button" data-page="about">About GoalNote</button>
+              </div>
+              <div class="hero-proof">
+                <div class="avatar-stack" aria-hidden="true"><span>✦</span><span>✿</span><span>☾</span></div>
+                <span>Daily, weekly, monthly. <strong>Your pace.</strong></span>
+              </div>
+            </div>
+            <aside class="welcome-account">
+              <span class="account-icon">✳</span>
+              <h2>Your goals, all in one place.</h2>
+              <p>Sign in to create daily, weekly, and monthly goals, log progress, and keep your momentum visible.</p>
+              <div class="account-note"><span class="account-note-icon">◎</span><span><strong>Just getting started?</strong><small>Your dashboard is ready when you are.</small></span></div>
+              <button class="button button-dark account-button" type="button" data-open-auth>Sign in to GoalNote <span aria-hidden="true">↗</span></button>
+              <span class="account-disclaimer">Demo sign-in. Your goals stay on this device.</span>
+            </aside>
+          </section>
+
+          <section class="welcome-features page-wrap">
+            <div class="features-heading">
+              <div><span class="eyebrow">MADE FOR YOUR EVERYDAY</span><h2>A clearer way to keep going.</h2></div>
+              <button class="text-link feature-link" type="button" data-page="about">More about GoalNote <span aria-hidden="true">↗</span></button>
+            </div>
+            <div class="feature-cards">
+              <article class="feature-card"><span class="feature-card-icon">＋</span><h3>Set goals that fit</h3><p>Choose daily, weekly, or monthly goals that work for your life.</p></article>
+              <article class="feature-card"><span class="feature-card-icon">✓</span><h3>Track each check-in</h3><p>Check off a goal with one quick daily, weekly, or monthly check-in.</p></article>
+              <article class="feature-card"><span class="feature-card-icon">▥</span><h3>See your momentum</h3><p>Follow your progress, weekly rhythm, and recent wins.</p></article>
+              <article class="feature-card"><span class="feature-card-icon">◐</span><h3>Choose your side</h3><p>Switch between Yuno’s light and Asta’s dark themes.</p></article>
+            </div>
+          </section>
+          <footer class="site-footer page-wrap"><a class="brand" href="#" data-home><span class="brand-mark" aria-hidden="true">✳</span><span>GoalNote<span class="brand-period">.</span></span></a><span>Small steps still move you forward.</span><nav aria-label="Footer navigation"><button type="button" data-page="about">About</button><button type="button" data-page="contact">Contact</button></nav></footer>
+        </section>
+
+        <section class="view content-view hidden" id="about" aria-labelledby="about-title">
+          <div class="content-hero page-wrap">
+            <button type="button" class="back-link" data-home><span aria-hidden="true">←</span> Back to welcome</button>
+            <div class="content-hero-grid">
+              <div><span class="eyebrow">A LITTLE ABOUT GOALNOTE</span><h1 id="about-title">Your goals.<br><span class="accent-word">Your kind</span> of progress.</h1></div>
+              <p>GoalNote gives you a simple place to decide what matters, choose a rhythm that works, and notice the small steps you take along the way.</p>
+            </div>
+            <div class="about-story">
+              <div class="about-story-mark">✳</div>
+              <div><span class="eyebrow">PROGRESS OVER PERFECTION</span><h2>Start where you are.<br>Keep showing up.</h2><p>Big changes rarely happen all at once. GoalNote is built around the everyday things that help you move forward: a clear goal, a quick check-in, and a way to see that your effort is adding up. Set a goal for today, this week, or this month—then make it your own.</p></div>
+            </div>
+            <div class="about-values">
+              <article><span>01</span><h3>Make it personal</h3><p>Choose your own goal, category, and pace.</p></article>
+              <article><span>02</span><h3>Notice the small wins</h3><p>Every check-in is recorded, so progress doesn’t disappear from view.</p></article>
+              <article><span>03</span><h3>Keep your own rhythm</h3><p>Daily, weekly, and monthly goals let you build a routine that feels realistic.</p></article>
+            </div>
+          </div>
+          <footer class="site-footer page-wrap"><a class="brand" href="#" data-home><span class="brand-mark" aria-hidden="true">✳</span><span>GoalNote<span class="brand-period">.</span></span></a><span>Small steps still move you forward.</span><button type="button" data-page="contact">Contact us ↗</button></footer>
+        </section>
+
+        <section class="view content-view hidden" id="contact" aria-labelledby="contact-title">
+          <div class="content-hero contact-page page-wrap">
+            <button type="button" class="back-link" data-home><span aria-hidden="true">←</span> Back to welcome</button>
+            <div class="content-hero-grid">
+              <div><span class="eyebrow">WE’RE HERE TO LISTEN</span><h1 id="contact-title">Let’s keep<br>the <span class="accent-word">conversation</span> going.</h1></div>
+              <p>Have a question, an idea, or feedback about GoalNote? Send us a note—we’d love to hear what would make your goal-tracking journey better.</p>
+            </div>
+            <div class="contact-card">
+              <span class="account-icon">↗</span>
+              <div><span class="eyebrow">SAY HELLO</span><h2>We’d love to hear from you.</h2><p>For questions, feedback, or a bit of encouragement, reach us by email.</p><a class="contact-link" href="mailto:hello@goalnote.app">hello@goalnote.app <span aria-hidden="true">↗</span></a></div>
+            </div>
+          </div>
+          <footer class="site-footer page-wrap"><a class="brand" href="#" data-home><span class="brand-mark" aria-hidden="true">✳</span><span>GoalNote<span class="brand-period">.</span></span></a><span>Small steps still move you forward.</span><button type="button" data-page="about">About GoalNote</button></footer>
+        </section>
+
+        <section class="view auth-view hidden" id="auth" aria-labelledby="auth-title">
+          <div class="auth-shell">
+            <button type="button" class="back-link" data-back-home><span aria-hidden="true">←</span> Back to home</button>
+            <div class="auth-card">
+              <div class="auth-emblem">✳</div>
+              <span class="eyebrow">YOUR NEXT CHAPTER</span>
+              <h1 id="auth-title">Welcome back.</h1>
+              <p class="auth-subtitle">Your goals have been waiting for you.</p>
+              <form id="sign-in-form">
+                <label for="signin-name">Your name</label>
+                <input id="signin-name" name="name" type="text" autocomplete="name" placeholder="What should we call you?" required>
+                <label for="signin-email">Email address</label>
+                <input id="signin-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+                <button class="button button-dark auth-submit" type="submit">Step inside <span aria-hidden="true">↗</span></button>
+              </form>
+              <p class="local-note"><span>✦</span> This demo saves your goals on this device only.</p>
+            </div>
+            <p class="auth-quote">“A journey of a thousand miles begins with a single step.”</p>
+          </div>
+        </section>
+
+        <section class="view dashboard-view hidden" id="dashboard" aria-labelledby="dashboard-title">
+          <div class="dash-layout">
+            <div class="dashboard-main">
+              <header class="dash-topbar">
+                <a class="brand" href="#" data-dashboard-home><span class="brand-mark" aria-hidden="true">✳</span><span>GoalNote<span class="brand-period">.</span></span></a>
+                <nav class="dashboard-nav" aria-label="Dashboard navigation">
+                  <a href="#" data-home>Welcome</a>
+                  <a class="active" href="#overview" data-dash-nav="overview">Dashboard</a>
+                  <a href="#goals" data-dash-nav="goals">My goals <span id="nav-goal-count">0</span></a>
+                </nav>
+                <div class="dash-top-actions">
+                  <button class="date-pill" type="button" data-calendar-toggle aria-expanded="false" aria-controls="calendar-popover" aria-label="Open progress calendar"><span>◷</span><span id="today-label"></span><span aria-hidden="true">⌄</span></button>
+                  <section class="panel calendar-panel calendar-popover hidden" id="calendar-popover" role="dialog" aria-labelledby="calendar-title">
+                    <div class="panel-heading compact-heading"><div><span class="eyebrow">YOUR CHECK-IN HISTORY</span><h2 id="calendar-title">Progress calendar</h2></div></div>
+                    <div class="calendar-heading"><button type="button" data-calendar-shift="-1" aria-label="Previous month">‹</button><strong id="calendar-month"></strong><button type="button" data-calendar-shift="1" aria-label="Next month">›</button></div>
+                    <div class="calendar-grid calendar-weekdays" aria-hidden="true"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+                    <div class="calendar-grid" id="calendar-days" role="group" aria-label="Monthly goal check-ins"></div>
+                    <p class="calendar-selection" id="calendar-selection" aria-live="polite"></p>
+                    <div class="calendar-legend"><span class="calendar-dot"></span> Day with a check-in</div>
+                  </section>
+                  <button class="theme-switch dash-theme-switch" type="button" data-theme-toggle aria-label="Switch to Asta dark theme"><span class="theme-switch-icon" aria-hidden="true">☼</span><span class="theme-switch-label">Yuno mode</span><span class="switch-track"><span class="switch-knob"></span></span></button>
+                  <button class="dashboard-signout" type="button" data-sign-out>Sign out</button>
+                </div>
+              </header>
+              <button class="calendar-dismiss hidden" type="button" data-calendar-dismiss aria-label="Close progress calendar"></button>
+              <main class="dash-content" id="overview">
+                <section class="dash-greeting">
+                  <div><span class="eyebrow" id="greeting-eyebrow">A FRESH PAGE, A FRESH START</span><h1 id="dashboard-title">Good morning, <span id="greeting-name">friend</span> <span class="greeting-spark">✳</span></h1><p>Every small step is still a step forward. Here’s your progress so far.</p></div>
+                  <button class="button button-dark add-goal-top" type="button" data-open-goal><span>＋</span> New goal</button>
+                </section>
+
+                <section class="stats-grid" aria-label="Goal statistics">
+                  <article class="stat-card stat-card-primary"><div class="stat-heading"><span>GOALS IN MOTION</span><span class="stat-icon">◎</span></div><div class="stat-main"><strong id="stat-total">0</strong><span>goals<br>you’re growing</span></div><div class="stat-footer"><span class="stat-dot"></span><span id="stat-active-copy">Your journey starts here</span></div></article>
+                  <article class="stat-card"><div class="stat-heading"><span>COMPLETED THIS WEEK</span><span class="stat-icon">✓</span></div><div class="stat-main"><strong id="stat-completed">0</strong><span>little wins<br>this week</span></div><div class="stat-footer"><span class="trend-arrow">↗</span><span>Every one counts</span></div></article>
+                  <article class="stat-card"><div class="stat-heading"><span>YOUR CONSISTENCY</span><span class="stat-icon">✳</span></div><div class="stat-main"><strong id="stat-consistency">0<span class="stat-percent">%</span></strong><span>of your goals<br>on track</span></div><div class="stat-footer"><span class="stat-dot"></span><span id="stat-consistency-copy">One check-in at a time</span></div></article>
+                </section>
+
+                <section class="dash-grid">
+                  <div class="goals-panel panel" id="goals">
+                    <div class="panel-heading">
+                      <div><span class="eyebrow">YOUR LITTLE WINS</span><h2>Goals in motion <span class="heading-spark">✦</span></h2></div>
+                      <button class="button button-outline button-small" type="button" data-open-goal>＋ Add goal</button>
+                    </div>
+                    <div class="filter-tabs" role="group" aria-label="Filter goals">
+                      <button type="button" class="filter-tab active" data-filter="all">All goals <span id="all-count">0</span></button>
+                      <button type="button" class="filter-tab" data-filter="daily">Daily</button>
+                      <button type="button" class="filter-tab" data-filter="weekly">Weekly</button>
+                      <button type="button" class="filter-tab" data-filter="monthly">Monthly</button>
+                    </div>
+                    <div class="goal-list" id="goal-list"></div>
+                    <div class="empty-state" id="empty-state"><div class="empty-icon">✳</div><strong>Your story starts with one goal.</strong><p>Pick something you’d love to make a little progress on.</p><button class="button button-dark button-small" type="button" data-open-goal>＋ Create your first goal</button></div>
+                  </div>
+
+                  <aside class="right-column">
+                    <section class="panel rhythm-panel">
+                      <div class="panel-heading compact-heading"><div><span class="eyebrow">SHOWING UP</span><h2>Your rhythm</h2></div><span class="rhythm-icon">⌁</span></div>
+                      <p class="panel-description">Your check-ins over the last 7 days</p>
+                      <div class="week-chart" id="week-chart" aria-label="Check-ins over the last seven days"></div>
+                      <div class="chart-legend"><span><i></i> Check-ins</span><span>Little by little.</span></div>
+                    </section>
+                    <section class="panel activity-panel">
+                      <div class="panel-heading compact-heading"><div><span class="eyebrow">MOMENTUM</span><h2>Recent wins</h2></div><span class="activity-icon">↗</span></div>
+                      <div id="activity-list" class="activity-list"></div>
+                    </section>
+                  </aside>
+                </section>
+                <footer class="dash-footer"><span>Keep going. You’re doing better than you think. <span>✦</span></span><span>GOALNOTE · YOUR SPACE TO GROW</span></footer>
+              </main>
+            </div>
+          </div>
+        </section>
+      </main>
+      <div class="modal-backdrop hidden" id="goal-modal" role="presentation">
+        <section class="goal-modal" role="dialog" aria-modal="true" aria-labelledby="goal-modal-title">
+          <button type="button" class="modal-close" data-close-modal aria-label="Close">×</button>
+          <span class="eyebrow">MAKE A LITTLE PROMISE TO YOURSELF</span>
+          <h2 id="goal-modal-title">Plant a new goal.</h2>
+          <p>Goals repeat automatically: check in once today, this week, or this month. They reset when the next period starts.</p>
+          <form id="goal-form">
+            <label for="goal-title">What would you like to work on?</label>
+            <input id="goal-title" name="title" type="text" maxlength="60" placeholder="e.g. Read more books" required>
+            <div class="form-row">
+              <div><label for="goal-frequency">How often?</label><select id="goal-frequency" name="frequency"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></div>
+              <div><label for="goal-category">Your category</label><input id="goal-category" name="category" type="text" list="category-suggestions" maxlength="30" placeholder="e.g. Fitness, study, work" required><datalist id="category-suggestions"></datalist></div>
+            </div>
+            <p class="category-hint">Add your own category. Your previous categories will appear as suggestions.</p>
+            <button class="button button-dark modal-submit" type="submit">Plant this goal <span aria-hidden="true">✳</span></button>
+          </form>
+        </section>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
