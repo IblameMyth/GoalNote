@@ -352,6 +352,11 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
     event.preventDefault();
     navigatePage(link.dataset.page);
   }));
+  document.querySelectorAll("[data-dash-mobile]").forEach((button) => button.addEventListener("click", () => {
+    const target = button.dataset.dashMobile;
+    if (target === "goals") document.getElementById("goals").scrollIntoView({ behavior: "smooth", block: "start" });
+    else window.scrollTo({ top: 0, behavior: "smooth" });
+  }));
   window.addEventListener("popstate", showPageFromHash);
   document.querySelectorAll("[data-theme-toggle]").forEach((button) => button.addEventListener("click", () => setTheme(app.dataset.theme === "yuno" ? "asta" : "yuno")));
 
