@@ -1,6 +1,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {
   getAuth,
+  setPersistence,
+  browserLocalPersistence,
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
@@ -21,6 +23,8 @@ import { firebaseConfig } from "./firebase-config.js";
 
 const firebaseApp = initializeApp(firebaseConfig);
 const auth = getAuth(firebaseApp);
+// Keep the Firebase session across reloads and browser restarts until explicit sign-out.
+await setPersistence(auth, browserLocalPersistence);
 const db = getFirestore(firebaseApp);
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
@@ -109,6 +113,12 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
   }
 
   function showPageFromHash() {
+    // A signed-in user stays in the private dashboard when using browser Back/Forward.
+    // Only the explicit Sign out action should end the authenticated session.
+    if (auth.currentUser) {
+      showView("dashboard");
+      return;
+    }
     const page = window.location.hash.slice(1);
     showView(page === "about" || page === "contact" ? page : "landing");
   }
@@ -344,7 +354,8 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
   document.querySelectorAll("[data-open-auth]").forEach((button) => button.addEventListener("click", () => showView("auth")));
   document.querySelectorAll("[data-back-home], [data-home]").forEach((element) => element.addEventListener("click", (event) => {
     event.preventDefault();
-    navigatePage("landing");
+    if (auth.currentUser) showView("dashboard");
+    else navigatePage("landing");
   }));
   document.querySelector("[data-dashboard-home]").addEventListener("click", (event) => {
     event.preventDefault();
@@ -356,8 +367,13 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
   }));
   document.querySelectorAll("[data-dash-mobile]").forEach((button) => button.addEventListener("click", () => {
     const target = button.dataset.dashMobile;
-    if (target === "goals") document.getElementById("goals").scrollIntoView({ behavior: "smooth", block: "start" });
-    else window.scrollTo({ top: 0, behavior: "smooth" });
+    if (target === "goals") {
+      document.getElementById("goals").scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (target === "rhythm") {
+      document.querySelector(".rhythm-panel").scrollIntoView({ behavior: "smooth", block: "center" });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }));
   window.addEventListener("popstate", showPageFromHash);
   document.querySelectorAll("[data-theme-toggle]").forEach((button) => button.addEventListener("click", () => setTheme(app.dataset.theme === "yuno" ? "asta" : "yuno")));
