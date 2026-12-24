@@ -106,6 +106,27 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
     if (name === "dashboard") renderDashboard();
   }
 
+  function syncAccountButtons(user) {
+    document.querySelectorAll("[data-open-auth]").forEach((button) => {
+      if (user) {
+        button.dataset.authenticated = "true";
+        const small = button.querySelector("small");
+        if (small) small.textContent = "Dashboard";
+        else button.innerHTML = 'Dashboard <span aria-hidden="true">↗</span>';
+        button.setAttribute("aria-label", "Open your dashboard");
+      } else {
+        delete button.dataset.authenticated;
+        const small = button.querySelector("small");
+        if (small) small.textContent = "Account";
+        else button.innerHTML = 'Sign in <span aria-hidden="true">↗</span>';
+        button.setAttribute("aria-label", "Sign in to GoalNote");
+      }
+    });
+    document.querySelectorAll("[data-open-auth]").forEach((button) => {
+      button.title = user ? "Open dashboard" : "Sign in";
+    });
+  }
+
   function navigatePage(name) {
     const hash = name === "landing" ? "#welcome" : `#${name}`;
     if (window.location.hash !== hash) window.history.pushState({ view: name }, "", hash);
@@ -113,14 +134,13 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
   }
 
   function showPageFromHash() {
-    // Navigation changes the visible page only; it never changes Firebase auth state.
-    // Signed-in users can return to the public welcome page and come back to the dashboard.
     const page = window.location.hash.slice(1);
-    if (page === "about" || page === "contact") {
-      showView(page);
-    } else if (page === "overview" || page === "goals" || page === "dashboard") {
-      showView("dashboard");
+    if (page === "about" || page === "contact") showView(page);
+    else if (page === "dashboard" || page === "overview" || page === "goals") {
+      if (auth.currentUser) showView("dashboard");
+      else showView("landing");
     } else {
+      // Welcome is a public page. Showing it never calls Firebase signOut().
       showView("landing");
     }
   }
@@ -353,7 +373,10 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
     calendarDismiss.classList.add("hidden");
   }
 
-  document.querySelectorAll("[data-open-auth]").forEach((button) => button.addEventListener("click", () => showView("auth")));
+  document.querySelectorAll("[data-open-auth]").forEach((button) => button.addEventListener("click", () => {
+    if (auth.currentUser) navigatePage("dashboard");
+    else showView("auth");
+  }));
   document.querySelectorAll("[data-back-home], [data-home], [data-dashboard-home]").forEach((element) => element.addEventListener("click", (event) => {
     event.preventDefault();
     navigatePage("landing");
@@ -578,7 +601,11 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
     }
   }));
 
+  let authStateInitialized = false;
   onAuthStateChanged(auth, (authenticatedUser) => {
+    const wasInitialized = authStateInitialized;
+    authStateInitialized = true;
+
     if (unsubscribeGoals) {
       unsubscribeGoals();
       unsubscribeGoals = null;
@@ -587,18 +614,32 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
     goals = [];
     pendingGoalIds.clear();
     setDatabaseError("");
+    syncAccountButtons(authenticatedUser);
 
     if (!authenticatedUser) {
-      if (app.dataset.view === "dashboard") showView("landing");
+      // Only an actual Firebase signed-out state reaches this branch.
+      // Returning to Welcome does not change Firebase auth state.
+      if (app.dataset.view === "dashboard" || app.dataset.view === "auth") {
+        navigatePage("landing");
+      }
       return;
     }
 
-    // Restore the page requested by the URL after Firebase has restored the session.
-    // A welcome-page visit is valid while signed in; no sign-out is performed here.
-    const requestedPage = window.location.hash.slice(1);
-    if (requestedPage === "welcome" || requestedPage === "") showView("landing");
-    else if (requestedPage === "about" || requestedPage === "contact") showView(requestedPage);
-    else showView("dashboard");
+    if (!wasInitialized) {
+      // On initial page load, respect the page the user intentionally opened.
+      const requestedPage = window.location.hash.slice(1);
+      if (requestedPage === "dashboard" || requestedPage === "overview" || requestedPage === "goals") {
+        showView("dashboard");
+      } else if (requestedPage === "about" || requestedPage === "contact") {
+        showView(requestedPage);
+      } else {
+        showView("landing");
+      }
+    } else {
+      // A new successful sign-in always lands in the dashboard.
+      navigatePage("dashboard");
+    }
+
     const userGoals = collection(db, "users", authenticatedUser.uid, "goals");
     unsubscribeGoals = onSnapshot(userGoals, (snapshot) => {
       goals = snapshot.docs.map((goalDocument) => {
@@ -622,5 +663,6 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
 
   const todayLabel = document.getElementById("today-label");
   if (todayLabel) todayLabel.textContent = new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  syncAccountButtons(auth.currentUser);
   showPageFromHash();
 })();
