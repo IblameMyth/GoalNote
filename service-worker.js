@@ -1,4 +1,4 @@
-const CACHE_NAME = "goalnote-shell-v1";
+const CACHE_NAME = "goalnote-shell-v11";
 const APP_SHELL = [
   "./",
   "./index.html",
