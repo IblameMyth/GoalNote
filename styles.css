@@ -108,3 +108,7 @@ input,select{border:1px solid var(--edge);border-radius:14px}input:focus,select:
 .dash-grid{margin-bottom:18px}
 .command,.command .stats-grid{grid-template-columns:minmax(0,1fr)}.command{gap:16px}
 @media(min-width:701px){.command .stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.command .stat-card-primary{grid-column:auto}}
+/* stats, goals, then rhythm */
+.stats-grid{margin-bottom:16px}@media(min-width:701px){.dash-content>.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.dash-content>.stats-grid .stat-card-primary{grid-column:auto}}
+@media(min-width:1100px){.command .insights{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:stretch}}
+.command .week-chart{height:160px;gap:8px}.chart-bar-wrap,.command .chart-bar-wrap{width:100%;max-width:28px;border-radius:8px}.chart-bar{border-radius:8px}
