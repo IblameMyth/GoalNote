@@ -280,7 +280,7 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
           <div class="goal-meta"><div class="goal-track" role="progressbar" aria-label="${escapeHtml(goal.title)} progress" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><div class="goal-track-fill" style="width:${percent}%"></div></div><span class="goal-progress-text">${prettyNumber(progress)} / ${prettyNumber(goal.target)} check-ins</span></div>
           <span class="goal-frequency">${escapeHtml(goal.frequency)} goal</span>
         </div>
-        <div class="goal-controls"><button class="log-goal-button" type="button" data-log-goal="${escapeHtml(goal.id)}" ${complete || pendingGoalIds.has(goal.id) ? "disabled" : ""}>${complete ? completedLabel : pendingGoalIds.has(goal.id) ? "Saving…" : "+ Check in"}</button><button class="goal-menu" type="button" data-delete-goal="${escapeHtml(goal.id)}" aria-label="Delete ${escapeHtml(goal.title)}">···</button></div>
+        <div class="goal-controls"><button class="log-goal-button" type="button" data-log-goal="${escapeHtml(goal.id)}" ${complete || pendingGoalIds.has(goal.id) ? "disabled" : ""}>${complete ? completedLabel : pendingGoalIds.has(goal.id) ? "Saving…" : "+ Check in"}</button>${progress > 0 ? `<button class="log-goal-button" type="button" data-uncheck-goal="${escapeHtml(goal.id)}" ${pendingGoalIds.has(goal.id) ? "disabled" : ""} aria-label="Undo last check-in for ${escapeHtml(goal.title)}">Undo</button>` : ""}<button class="goal-menu" type="button" data-delete-goal="${escapeHtml(goal.id)}" aria-label="Delete ${escapeHtml(goal.title)}">···</button></div>
       </article>`;
     }).join("");
     emptyState.classList.toggle("visible", goals.length === 0);
@@ -554,6 +554,37 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
   goalList.addEventListener("click", async (event) => {
     const logButton = event.target.closest("[data-log-goal]");
     const deleteButton = event.target.closest("[data-delete-goal]");
+    const undoButton = event.target.closest("[data-uncheck-goal]");
+    if (undoButton && !undoButton.disabled) {
+      const goal = goals.find((item) => item.id === undoButton.dataset.uncheckGoal);
+      if (!goal || !firebaseUser || pendingGoalIds.has(goal.id)) return;
+      pendingGoalIds.add(goal.id);
+      renderGoals();
+      const goalRef = doc(db, "users", firebaseUser.uid, "goals", goal.id);
+      try {
+        const removed = await runTransaction(db, async (transaction) => {
+          const snapshot = await transaction.get(goalRef);
+          if (!snapshot.exists()) throw new Error("This goal no longer exists.");
+          const data = snapshot.data();
+          const entries = Array.isArray(data.entries) ? [...data.entries] : [];
+          const start = startOfPeriod(new Date(), data.frequency);
+          let latest = -1;
+          entries.forEach((item, index) => {
+            if (new Date(item.date) >= start && (latest < 0 || new Date(item.date) > new Date(entries[latest].date))) latest = index;
+          });
+          if (latest < 0) return false;
+          entries.splice(latest, 1);
+          transaction.update(goalRef, { entries });
+          return true;
+        });
+        showToast(removed ? "Check-in removed." : "There's no check-in to undo for this period.");
+      } catch (error) {
+        showToast(firestoreErrorMessage(error, "undo this check-in"));
+      } finally {
+        pendingGoalIds.delete(goal.id);
+        renderDashboard();
+      }
+    }
     if (logButton && !logButton.disabled) {
       const goal = goals.find((item) => item.id === logButton.dataset.logGoal);
       if (!goal || !firebaseUser || pendingGoalIds.has(goal.id)) return;
