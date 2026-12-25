@@ -1,8 +1,10 @@
-const CACHE_NAME = "goalnote-shell-v15";
+const CACHE_NAME = "goalnote-shell-v18";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
+  "./fx.css",
+  "./fx.js", "./trend.css", "./trend.js",
   "./app.js",
   "./firebase-config.js",
   "./manifest.webmanifest",

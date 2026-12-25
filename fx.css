@@ -1,0 +1,26 @@
+/* UI effects layer. Remove the fx.css and fx.js tags to undo. */
+.fx-layer,.fx-bar,.fx-ripple{position:fixed;pointer-events:none;z-index:2147483000}
+.fx-layer{opacity:0;transition:opacity .25s;overflow:hidden}
+.fx-layer.on{opacity:1}
+.fx-card{background:radial-gradient(260px circle at var(--x) var(--y),color-mix(in srgb,var(--fx) 16%,transparent),transparent 70%)}
+.fx-card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:radial-gradient(200px circle at var(--x) var(--y),var(--fx),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.fx-button::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-100%)}
+.fx-button.on::before{animation:fx-shine .8s ease}
+.fx-bar{top:0;left:0;width:100%;height:3px;background:var(--fx,#3b82f6);transform-origin:left;transform:scaleX(0)}
+.fx-ripple{width:14px;height:14px;margin:-7px;border-radius:50%;border:2px solid var(--fx);animation:fx-ripple .5s ease-out forwards}
+@keyframes fx-shine{to{transform:translateX(100%)}}
+@keyframes fx-ripple{to{transform:scale(5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.fx-button,.fx-ripple{display:none}}
+@media print{.fx-layer,.fx-bar,.fx-ripple{display:none}}
+/* Round 2: aurora, gradient headline, border beam, press feedback */
+.fx-aurora{position:fixed;inset:-20%;pointer-events:none;z-index:0;opacity:.16;filter:blur(60px);background:radial-gradient(30% 30% at 20% 25%,#7c3aed,transparent 70%),radial-gradient(28% 28% at 80% 30%,#06b6d4,transparent 70%),radial-gradient(32% 32% at 50% 85%,#10b981,transparent 70%);animation:fx-drift 18s ease-in-out infinite alternate}
+.fx-title{background-image:linear-gradient(100deg,currentColor 30%,#8b5cf6 45%,#06b6d4 55%,currentColor 70%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:fx-sheen 7s linear infinite}
+.fx-beam{position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--fx-angle),transparent 70%,#8b5cf6,#06b6d4,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:fx-spin 5s linear infinite}
+button,.button,.welcome-button{transition-property:color,background-color,border-color,box-shadow,opacity,transform,scale;transition-duration:.18s}
+button:not(:disabled):active,.button:active,.welcome-button:active{scale:.95}
+@property --fx-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes fx-spin{to{--fx-angle:360deg}}
+@keyframes fx-drift{to{transform:translate(6%,-5%) scale(1.12)}}
+@keyframes fx-sheen{from{background-position:100% 0}to{background-position:-150% 0}}
+@media (prefers-reduced-motion:reduce){.fx-aurora,.fx-title{animation:none}.fx-beam{display:none}button:active,.button:active{scale:1!important}}
+@media print{.fx-aurora,.fx-beam{display:none}.fx-title{-webkit-text-fill-color:currentColor;background:none}}
