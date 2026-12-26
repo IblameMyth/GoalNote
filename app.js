@@ -65,7 +65,7 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
     const showInstall = !isStandalone() && (Boolean(deferredInstallPrompt) || /iPhone|iPad|iPod/i.test(navigator.userAgent));
     installButtons.forEach((button) => {
       button.hidden = !showInstall;
-      button.textContent = deferredInstallPrompt ? "↓ Install app" : "＋ Add to Home Screen";
+      button.textContent = "↓ Install app";
     });
   }
 

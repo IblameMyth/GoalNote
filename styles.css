@@ -122,3 +122,10 @@ input,select{border:1px solid var(--edge);border-radius:14px}input:focus,select:
 .dash-topbar .dashboard-signout{font-size:0}.dash-topbar .dashboard-signout::after{content:"";width:17px;height:17px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5V3h4M16 17l5-5-5-5M21 12H9'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5V3h4M16 17l5-5-5-5M21 12H9'/%3E%3C/svg%3E") center/contain no-repeat}}
 @media(max-width:340px){.dash-topbar .install-button{font-size:11px;padding-inline:7px}.dash-topbar .dash-top-actions{gap:4px}.dash-topbar .date-pill,.dash-topbar .theme-switch,.dash-topbar .dashboard-signout{width:34px;height:34px}}
 @media(display-mode:standalone){.install-button{display:none!important}}
+
+/* mobile header: nothing may overlap */
+@media(max-width:700px){
+#app .site-header .header-actions{flex:1 1 auto;min-width:0}
+#app .site-header .install-button{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+#app .site-header .theme-switch{flex:0 0 38px;width:38px;height:38px;padding:0;justify-content:center}
+}
